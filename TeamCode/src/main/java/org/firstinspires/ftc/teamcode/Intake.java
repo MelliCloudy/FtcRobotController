@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 public class Intake {
@@ -7,15 +8,21 @@ public class Intake {
     DcMotor intakeMotor;
     Input input;
 
+    CRServo servo;
 
 
-    public Intake(DcMotor intakeMotor, Input input) {
+
+    public Intake(DcMotor intakeMotor, CRServo servo, Input input) {
         this.intakeMotor = intakeMotor;
         this.input = input;
+        this.servo = servo;
     }
     public void run() {
         if (input.intake()) {
+            servo.setPower(1.0);
             intakeMotor.setPower(intakePower);
+        } else {
+            servo.setPower(0.0);
         }
     }
 }

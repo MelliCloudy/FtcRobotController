@@ -17,11 +17,11 @@ public class Movement {
     final int BRFrontDir = 1;
     final double slowMult = 0.2;
     double basedir = 0;
-    pinpointlarp pinpoint;
+    GoBildaPinpointDriver pinpoint;
     DcMotor LeftFront, LeftBack, RightFront, RightBack;
     Input input;
 
-    public Movement(DcMotor LF, DcMotor LB, DcMotor RF, DcMotor RB, Input input, pinpointlarp pinpoint) {
+    public Movement(DcMotor LF, DcMotor LB, DcMotor RF, DcMotor RB, Input input, GoBildaPinpointDriver pinpoint) {
         LeftFront = LF;
         LeftBack = LB;
         RightFront = RF;
@@ -68,8 +68,8 @@ public class Movement {
     PID rpid = new PID(0.5, 0, 0.5, 1);;
     public Pose2D moveTo(Pose2D desiredPos) {
         Pose2D currentPos = pinpoint.getPosition();
-        double xerror = desiredPos.getX(DistanceUnit.METER) - currentPos.getX(DistanceUnit.METER);
-        double yerror = desiredPos.getY(DistanceUnit.METER) - currentPos.getY(DistanceUnit.METER);
+        double xerror = desiredPos.getX(DistanceUnit.CM) - currentPos.getX(DistanceUnit.CM);
+        double yerror = desiredPos.getY(DistanceUnit.CM) - currentPos.getY(DistanceUnit.CM);
         double rerror = desiredPos.getHeading(AngleUnit.DEGREES) - currentPos.getHeading(AngleUnit.DEGREES);
         double moveX = xpid.update(xerror);
         double moveY = ypid.update(yerror);
@@ -78,7 +78,7 @@ public class Movement {
         double rotatedx = moveX*Math.cos(2*Math.PI-heading) - moveY*Math.sin(2*Math.PI-heading);
         double rotatedy = moveX*Math.sin(2*Math.PI-heading) + moveY*Math.cos(2*Math.PI-heading);
         move(rotatedx, rotatedy, moveR);
-        return pinpoint.getPosition();
+        return new Pose2D(DistanceUnit.CM, xerror, yerror, AngleUnit.DEGREES, rerror);
     }
     public double ForwardRot(double strength, Vector2 movement) {
         double error = movement.angle()*180/Math.PI - pinpoint.getHeading(AngleUnit.DEGREES);

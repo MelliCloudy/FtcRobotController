@@ -42,7 +42,7 @@ public class auton extends LinearOpMode {
     double flywheelPower = 1;
 
     public void runOpMode() throws InterruptedException {
-        GoBildaPinpointDriver OGpinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         Limelight3A limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         DcMotor LeftFront = hardwareMap.get(DcMotor.class, "leftFront");
@@ -66,14 +66,11 @@ public class auton extends LinearOpMode {
         IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
-
         Input input = new Input(gamepad1, gamepad2);
-        Intake intake = new Intake(IntakeMotor, input);
 
-        OGpinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // fuck u this single line caused me so much pain
-        OGpinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-
-        pinpointlarp pinpoint = new pinpointlarp(OGpinpoint, telemetry);
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // fuck u this single line caused me so much pain
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        
         Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
 
         limelight.pipelineSwitch(0);
@@ -84,12 +81,19 @@ public class auton extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            OGpinpoint.update();
             pinpoint.update();
 
             Pose2D currentPos = pinpoint.getPosition();
             LLResult result = limelight.getLatestResult();
+            Pose2D error = movement.moveTo(new Pose2D(DistanceUnit.CM, 0.0, 10, AngleUnit.DEGREES, 0.0));
 
+            telemetry.addData("X error", error.getX(DistanceUnit.CM));
+            telemetry.addData("Y error", error.getY(DistanceUnit.CM));
+            telemetry.addData("R error", error.getHeading(AngleUnit.DEGREES));
+            //   telemetry.addData("X raw", pinpoint.getEncoderX());
+            // telemetry.addData("Y raw", pinpoint.getEncoderY());
+            telemetry.update();
+            /*
             if (result != null && result.isValid() && result.getBotpose() != null) {
                 Pose3D botPose3D = result.getBotpose();
                 double targetX = botPose3D.getPosition().x - 0.5;
@@ -121,15 +125,8 @@ public class auton extends LinearOpMode {
 
            // Pose2D error = pinpoint.getPosition();
             //pinpoint.resetPositionandIMU();
-          //  movement.moveTo(new Pose2D(DistanceUnit.CM, 0.0, 10, AngleUnit.DEGREES, 0.0));
-            //m,m,mjPose2D error = pinpoint.getPosition();
-            telemetry.addData("X error", currentPos.getX(DistanceUnit.CM));
-            telemetry.addData("Y error", currentPos.getY(DistanceUnit.CM));
-            telemetry.addData("R error", currentPos.getHeading(AngleUnit.DEGREES));
-         //   telemetry.addData("X raw", OGpinpoint.getEncoderX());
-           // telemetry.addData("Y raw", OGpinpoint.getEncoderY());
-            telemetry.update();
-            //intake.run();
+
+            //intake.run(); */
 
         }
     }
@@ -145,6 +142,17 @@ public class auton extends LinearOpMode {
 /----^^^^^^^^^
 a
 tootpass
+
+
+
+
+
+
+**[][][]***
+
+      
+
+
 
  */
 
