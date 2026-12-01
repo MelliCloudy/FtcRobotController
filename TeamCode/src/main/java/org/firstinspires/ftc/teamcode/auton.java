@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -61,7 +62,7 @@ public class auton extends LinearOpMode {
         RightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         RightBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        DcMotor IntakeMotor = hardwareMap.get(DcMotor.class, "intakeMotorPort");
+        DcMotor IntakeMotor = hardwareMap.get(DcMotor.class, "Intake");
         IntakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
@@ -75,9 +76,13 @@ public class auton extends LinearOpMode {
         pinpoint.setOffsets(20, 0, DistanceUnit.CM);
 
         Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
+        apriltag tagTracker = new apriltag(limelight, pinpoint);
+        tagTracker.start();
+        telemetry.addData("Status", "Initialized");
+        telemetry.update();
 
-        limelight.pipelineSwitch(0);
-        limelight.start();
+     //   limelight.pipelineSwitch(0);
+       // limelight.start();
 
         //pinpoint.resetPositionandIMU();
 
@@ -85,59 +90,42 @@ public class auton extends LinearOpMode {
 
         while (opModeIsActive()) {
             pinpoint.update();
+            Pose2D targetPose = tagTracker.getTargetPose(50.0);
 
-            Pose2D currentPos = pinpoint.getPosition();
-            LLResult result = limelight.getLatestResult();
-            Pose2D error = movement.moveTo(new Pose2D(DistanceUnit.CM, 0.0, 10, AngleUnit.DEGREES, 0.0));
-
-            telemetry.addData("X error", error.getX(DistanceUnit.CM));
-            telemetry.addData("Y error", error.getY(DistanceUnit.CM));
-            telemetry.addData("R error", error.getHeading(AngleUnit.DEGREES));
-            //   telemetry.addData("X raw", pinpoint.getEncoderX());
-            // telemetry.addData("Y raw", pinpoint.getEncoderY());
-            telemetry.update();
-            /*
-            if (result != null && result.isValid() && result.getBotpose() != null) {
-                Pose3D botPose3D = result.getBotpose();
-                double targetX = botPose3D.getPosition().x - 0.5;
-                double targetY = botPose3D.getPosition().y;
-                double targetHead = botPose3D.getOrientation().getYaw(AngleUnit.DEGREES);
-
-                Pose2D targetPose = new Pose2D(DistanceUnit.METER, targetX, targetY, AngleUnit.DEGREES, targetHead);
-
-                movement.moveTo(targetPose);
-                double xError = targetX - currentPos.getX(DistanceUnit.METER);
-                double yError = targetY - currentPos.getY(DistanceUnit.METER);
-                double distanceError = Math.sqrt(xError * xError + yError * yError);
-
-                if (distanceError <= 0.05) {
+            if (targetPose != null) {
+                Pose2D error = movement.moveTo(targetPose);
+                double distanceErrorCm = Math.hypot(error.getX(DistanceUnit.CM), error.getY(DistanceUnit.CM));
+                if (distanceErrorCm <= 5.0) {
                     IntakeMotor.setPower(-1.0);
                     axonServo.setPower(1.0);
-                    telemetry.addData("status", "arrived at tag - running intake");
+                    telemetry.addData("Status", "arrived at tag - running intake");
                 } else {
                     IntakeMotor.setPower(0.0);
                     axonServo.setPower(0.0);
-                    telemetry.addData("status", "driving to tag");
+                    telemetry.addData("Status", "driving to tag");
                 }
-                telemetry.addData("distance error", distanceError);
+                telemetry.addData("tag ID", tagTracker.getDetectedTagId());
+                telemetry.addData("distance error (cm)", distanceErrorCm);
+                telemetry.addData("x error (cm)", error.getX(DistanceUnit.CM));
+                telemetry.addData("y error (cm)", error.getY(DistanceUnit.CM));
+                telemetry.addData("r error (deg)", error.getHeading(AngleUnit.DEGREES));
             } else {
+                LeftFront.setPower(0.0);
+                LeftBack.setPower(0.0);
+                RightFront.setPower(0.0);
+                RightBack.setPower(0.0);
                 IntakeMotor.setPower(0.0);
                 axonServo.setPower(0.0);
-                telemetry.addData("status", "searching for apriltag");
+                telemetry.addData("Status", "searching for apriltag");
             }
-
-           // Pose2D error = pinpoint.getPosition();
-            //pinpoint.resetPositionandIMU();
-
-            //intake.run(); */
-
+            telemetry.update();
         }
+        tagTracker.stop();
     }
 }
 
 
 /*
-
 \^^^----------______________
 |##\   _  _  __  _ ___ \####^\__
 |##/ ((_ /< //_ )) //  /####  __/
