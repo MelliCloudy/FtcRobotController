@@ -68,9 +68,12 @@ public class auton extends LinearOpMode {
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
 
+
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // fuck u this single line caused me so much pain
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        
+        pinpoint.setPosition(new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.RADIANS, 0));
+        pinpoint.setOffsets(20, 0, DistanceUnit.CM);
+
         Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
 
         limelight.pipelineSwitch(0);
