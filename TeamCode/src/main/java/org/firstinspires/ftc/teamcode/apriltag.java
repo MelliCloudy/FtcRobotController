@@ -42,10 +42,8 @@ public class apriltag {
         double forwardDelta = forwardDistCm - stopDistanceCm;
         double strafeDelta = -lateralOffsetCm;
 
-        double targetX = currentPos.getX(DistanceUnit.CM)
-                + forwardDelta * Math.cos(headingRad) - strafeDelta * Math.sin(headingRad);
-        double targetY = currentPos.getY(DistanceUnit.CM)
-                + forwardDelta * Math.sin(headingRad) + strafeDelta * Math.cos(headingRad);
+        double targetX = currentPos.getX(DistanceUnit.CM) + forwardDelta * Math.cos(headingRad) - strafeDelta * Math.sin(headingRad);
+        double targetY = currentPos.getY(DistanceUnit.CM) + forwardDelta * Math.sin(headingRad) + strafeDelta * Math.cos(headingRad);
         double targetHead = currentPos.getHeading(AngleUnit.DEGREES) - yawErrorDeg;
         return new Pose2D(DistanceUnit.CM, targetX, targetY, AngleUnit.DEGREES, targetHead);
     }
