@@ -13,6 +13,7 @@ public class PID {
     }
     public void reset() {
         prevError = 0;
+        integralSum = 0;
     }
     public double update(double error) {
         double P = cP * error;
@@ -21,7 +22,7 @@ public class PID {
         prevError = error;
         integralSum += error;
         double ret = P + I + D;
-        return Math.max(Math.min(ret, max), -1*max);
+        return Math.max(Math.min(ret, max), -max);
     }
 }
  // dksl;jafkdla;fjkd

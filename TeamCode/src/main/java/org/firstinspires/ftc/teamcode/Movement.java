@@ -64,22 +64,22 @@ public class Movement {
         return heading;
     }
 
-    PID xpid = new PID(0.5, 0, 0.5, 1);
-    PID ypid = new PID(0.5, 0, 0.5, 1);;
-    PID rpid = new PID(0.5, 0, 0.5, 1);;
+    PID xpid = new PID(0.1, 0, 0.05, 1);
+    PID ypid = new PID(0.1, 0, 0.05, 1);
+    PID rpid = new PID(0.1, 0, 0.05, 1);
     public Pose2D moveTo(Pose2D desiredPos) {
         Pose2D currentPos = pinpoint.getPosition();
-        double xerror = desiredPos.getX(DistanceUnit.CM) - currentPos.getX(DistanceUnit.CM);
-        double yerror = desiredPos.getY(DistanceUnit.CM) - currentPos.getY(DistanceUnit.CM);
+        double xerror = currentPos.getX(DistanceUnit.CM) - desiredPos.getX(DistanceUnit.CM);
+        double yerror = currentPos.getY(DistanceUnit.CM) - desiredPos.getY(DistanceUnit.CM);
         double rerror = desiredPos.getHeading(AngleUnit.DEGREES) - currentPos.getHeading(AngleUnit.DEGREES);
         double moveX = xpid.update(xerror);
         double moveY = ypid.update(yerror);
-        double moveR = rpid.update(rerror);
+        double moveR = 0; // rpid.update(rerror);
         double heading = pinpoint.getHeading(AngleUnit.RADIANS);
-        double rotatedx = moveX*Math.cos(2*Math.PI-heading) - moveY*Math.sin(2*Math.PI-heading);
-        double rotatedy = moveX*Math.sin(2*Math.PI-heading) + moveY*Math.cos(2*Math.PI-heading);
+        double rotatedx = moveY*Math.cos(2*Math.PI-heading) - moveX*Math.sin(2*Math.PI-heading);
+        double rotatedy = moveY*Math.sin(2*Math.PI-heading) + moveX*Math.cos(2*Math.PI-heading);
         move(rotatedx, rotatedy, moveR);
-        return new Pose2D(DistanceUnit.CM, xerror, yerror, AngleUnit.DEGREES, rerror);
+        return new Pose2D(DistanceUnit.CM, moveX, moveY, AngleUnit.DEGREES, moveR);
     }
     public double ForwardRot(double strength, Vector2 movement) {
         double error = movement.angle()*180/Math.PI - pinpoint.getHeading(AngleUnit.DEGREES);
