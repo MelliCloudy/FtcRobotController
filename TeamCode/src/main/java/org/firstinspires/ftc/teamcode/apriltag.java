@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode;
+
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
@@ -47,12 +48,12 @@ public class apriltag {
         double targetHead = currentPos.getHeading(AngleUnit.DEGREES) - yawErrorDeg;
         return new Pose2D(DistanceUnit.CM, targetX, targetY, AngleUnit.DEGREES, targetHead);
     }
+
     public int getDetectedTagId() {
         LLResult result = limelight.getLatestResult();
         if (result == null || !result.isValid()) {
             return -1;
         }
-
         List<FiducialResult> fiducials = result.getFiducialResults();
         if (fiducials.isEmpty()) {
             return -1;
