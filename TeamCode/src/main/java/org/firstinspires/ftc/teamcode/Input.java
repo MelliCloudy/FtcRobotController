@@ -31,6 +31,7 @@ public class Input {
     public double shooterPower() {
         return -gamepad2.right_stick_y * 0.2;
     }
+
     public double faceforward() {
         return gamepad1.right_stick_y;
     }
