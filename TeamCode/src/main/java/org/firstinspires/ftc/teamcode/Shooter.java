@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 public class Shooter {
-    private final double shooterPower = 0.8;
+    private final double shooterPower = 0.5;
     DcMotor shooterMotor;
     Input input;
 
