@@ -25,6 +25,9 @@ public class Input {
     public boolean intake() {
         return gamepad2.a;
     }
+    public boolean outtake() {
+        return gamepad2.b;
+    }
     public double shooterPower() {
         return -gamepad2.right_stick_y;
     }
