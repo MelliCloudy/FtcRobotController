@@ -11,7 +11,6 @@ public class Shooter {
     CRServo servo;
 
 
-
     public Shooter(DcMotor shooterMotor, Input input) {
         this.shooterMotor = shooterMotor;
         this.input = input;
