@@ -1,35 +1,15 @@
-
 package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Blinker;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.CRServo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 
-//Type of Program (Auto or TeleOp)
 @Autonomous(name = "auton", group = "auton")
-
-
-// FR: 0
-// BR: 1
-// TL: 2
-// BL: 3
-
-// temp stuff so i can push Iakfjleridjfopvervji;wekf
-
 public class auton extends LinearOpMode {
     final int FLFrontDir = -1;
     final int FRFrontDir = 1;
@@ -66,11 +46,16 @@ public class auton extends LinearOpMode {
         IntakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        DcMotor ShooterMotor = hardwareMap.get(DcMotor.class, "Shooter");
+        ShooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        ShooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
 
+        Shooter shooter = new Shooter(ShooterMotor, input);
 
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // fuck u this single line caused me so much pain
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.setPosition(new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.RADIANS, 0));
         pinpoint.setOffsets(20, 0, DistanceUnit.CM);
@@ -81,40 +66,33 @@ public class auton extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-     //   limelight.pipelineSwitch(0);
-       // limelight.start();
-
-        //pinpoint.resetPositionandIMU();
-
         waitForStart();
 
         while (opModeIsActive()) {
             pinpoint.update();
-
-            Pose2D error = movement.moveTo(new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.DEGREES, 0));
-            telemetry.addData("x error (cm)", error.getX(DistanceUnit.CM));
-            telemetry.addData("y error (cm)", error.getY(DistanceUnit.CM));
-            telemetry.addData("r error (deg)", error.getHeading(AngleUnit.DEGREES));
-
-            telemetry.update();
-
-            /*
             Pose2D targetPose = tagTracker.getTargetPose(50.0);
 
             if (targetPose != null) {
                 Pose2D error = movement.moveTo(targetPose);
                 double distanceErrorCm = Math.hypot(error.getX(DistanceUnit.CM), error.getY(DistanceUnit.CM));
+
                 if (distanceErrorCm <= 5.0) {
-                    IntakeMotor.setPower(-1.0);
-                    axonServo.setPower(1.0);
-                    telemetry.addData("Status", "arrived at tag - running intake");
+                    // IntakeMotor.setPower(-1.0);
+                    // axonServo.setPower(1.0);
+                    ShooterMotor.setPower(1.0);
+
+                    telemetry.addData("Status", "arrived at tag - running shooter");
                 } else {
                     IntakeMotor.setPower(0.0);
                     axonServo.setPower(0.0);
+                    ShooterMotor.setPower(0.0);
                     telemetry.addData("Status", "driving to tag");
                 }
                 telemetry.addData("tag ID", tagTracker.getDetectedTagId());
                 telemetry.addData("distance error (cm)", distanceErrorCm);
+                telemetry.addData("x error (cm)", error.getX(DistanceUnit.CM));
+                telemetry.addData("y error (cm)", error.getY(DistanceUnit.CM));
+                telemetry.addData("r error (deg)", error.getHeading(AngleUnit.DEGREES));
             } else {
                 LeftFront.setPower(0.0);
                 LeftBack.setPower(0.0);
@@ -122,30 +100,11 @@ public class auton extends LinearOpMode {
                 RightBack.setPower(0.0);
                 IntakeMotor.setPower(0.0);
                 axonServo.setPower(0.0);
+                ShooterMotor.setPower(0.0);
                 telemetry.addData("Status", "searching for apriltag");
             }
             telemetry.update();
         }
         tagTracker.stop();
-
-             */
-        }
     }
 }
-
-
-/*
-\^^^----------______________
-|##\   _  _  __  _ ___ \####^\__
-|##/ ((_ /< //_ )) //  /####  __/
-|#/_=_=_=_-_ _ _______/#####/
-/----^^^^^^^^^
-a
-tootpass
-
-      
-
-
-
- */
-
