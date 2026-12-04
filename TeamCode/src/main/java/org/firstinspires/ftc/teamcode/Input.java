@@ -29,7 +29,7 @@ public class Input {
         return gamepad2.b;
     }
     public double shooterPower() {
-        return -gamepad2.right_stick_y * 0.63;
+        return -gamepad2.right_stick_y;
     }
 
     public double faceforward() {
