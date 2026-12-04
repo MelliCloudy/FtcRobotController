@@ -71,10 +71,10 @@ public class Movement {
         Pose2D currentPos = pinpoint.getPosition();
         double xerror = currentPos.getX(DistanceUnit.CM) - desiredPos.getX(DistanceUnit.CM);
         double yerror = currentPos.getY(DistanceUnit.CM) - desiredPos.getY(DistanceUnit.CM);
-        double rerror = desiredPos.getHeading(AngleUnit.DEGREES) - currentPos.getHeading(AngleUnit.DEGREES);
+        double rerror = currentPos.getHeading(AngleUnit.DEGREES) - desiredPos.getHeading(AngleUnit.DEGREES) ;
         double moveX = xpid.update(xerror);
         double moveY = ypid.update(yerror);
-        double moveR = 0; // rpid.update(rerror);
+        double moveR = rpid.update(rerror);
         double heading = pinpoint.getHeading(AngleUnit.RADIANS);
         double rotatedx = moveY*Math.cos(2*Math.PI-heading) - moveX*Math.sin(2*Math.PI-heading);
         double rotatedy = moveY*Math.sin(2*Math.PI-heading) + moveX*Math.cos(2*Math.PI-heading);

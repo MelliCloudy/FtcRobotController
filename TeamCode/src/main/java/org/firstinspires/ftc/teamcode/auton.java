@@ -90,6 +90,15 @@ public class auton extends LinearOpMode {
 
         while (opModeIsActive()) {
             pinpoint.update();
+
+            Pose2D error = movement.moveTo(new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.DEGREES, 0));
+            telemetry.addData("x error (cm)", error.getX(DistanceUnit.CM));
+            telemetry.addData("y error (cm)", error.getY(DistanceUnit.CM));
+            telemetry.addData("r error (deg)", error.getHeading(AngleUnit.DEGREES));
+
+            telemetry.update();
+
+            /*
             Pose2D targetPose = tagTracker.getTargetPose(50.0);
 
             if (targetPose != null) {
@@ -106,9 +115,6 @@ public class auton extends LinearOpMode {
                 }
                 telemetry.addData("tag ID", tagTracker.getDetectedTagId());
                 telemetry.addData("distance error (cm)", distanceErrorCm);
-                telemetry.addData("x error (cm)", error.getX(DistanceUnit.CM));
-                telemetry.addData("y error (cm)", error.getY(DistanceUnit.CM));
-                telemetry.addData("r error (deg)", error.getHeading(AngleUnit.DEGREES));
             } else {
                 LeftFront.setPower(0.0);
                 LeftBack.setPower(0.0);
@@ -121,6 +127,9 @@ public class auton extends LinearOpMode {
             telemetry.update();
         }
         tagTracker.stop();
+
+             */
+        }
     }
 }
 
@@ -133,13 +142,6 @@ public class auton extends LinearOpMode {
 /----^^^^^^^^^
 a
 tootpass
-
-
-
-
-
-
-**[][][]***
 
       
 
