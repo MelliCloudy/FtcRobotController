@@ -1,4 +1,6 @@
 package org.firstinspires.ftc.teamcode;
+import static com.sun.tools.javac.jvm.ByteCodes.error;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -55,11 +57,11 @@ public class auton extends LinearOpMode {
 
         Shooter shooter = new Shooter(ShooterMotor, input);
 
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        pinpoint.setPosition(new Pose2D(DistanceUnit.CM, 0, 0, AngleUnit.RADIANS, 0));
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // fuck u this single line caused me so much pain
+        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.setOffsets(20, 0, DistanceUnit.CM);
 
+        pinpoint.resetPosAndIMU();
         Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
         apriltag tagTracker = new apriltag(limelight, pinpoint);
         tagTracker.start();
@@ -69,9 +71,19 @@ public class auton extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            pinpoint.update();
-            Pose2D targetPose = tagTracker.getTargetPose(50.0);
 
+
+
+            pinpoint.update();
+            Pose2D targetPose = tagTracker.getTargetPose(30);
+            movement.moveTo(new Pose2D(DistanceUnit.CM, 10, 10, AngleUnit.DEGREES, 90));
+            //if (targetPose != null) movement.moveTo(targetPose);
+            Pose2D pos = pinpoint.getPosition();
+            telemetry.addData("x (cm)", pos.getX(DistanceUnit.CM));
+            telemetry.addData("y (cm)", pos.getY(DistanceUnit.CM));
+            telemetry.addData("r (deg)", pos.getHeading(AngleUnit.DEGREES));
+            telemetry.update();
+            /*
             if (targetPose != null) {
                 Pose2D error = movement.moveTo(targetPose);
                 double distanceErrorCm = Math.hypot(error.getX(DistanceUnit.CM), error.getY(DistanceUnit.CM));
@@ -104,6 +116,8 @@ public class auton extends LinearOpMode {
                 telemetry.addData("Status", "searching for apriltag");
             }
             telemetry.update();
+
+             */
         }
         tagTracker.stop();
     }

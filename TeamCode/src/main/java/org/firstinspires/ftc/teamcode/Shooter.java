@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-
+// 1.24(+ ~0.16)m
 public class Shooter {
     private final double shooterPower = 0.61;
     DcMotor shooterMotor;

@@ -17,7 +17,7 @@ public class Input {
         return gamepad1.right_stick_x;
     }
     public boolean slow() {
-        return gamepad1.b;
+        return gamepad1.left_bumper;
     }
     public boolean reset() {
         return gamepad1.y;
@@ -33,6 +33,6 @@ public class Input {
     }
 
     public double faceforward() {
-        return gamepad1.right_stick_y;
+        return -gamepad1.right_stick_y;
     }
 }

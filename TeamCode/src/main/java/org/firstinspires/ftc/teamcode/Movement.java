@@ -64,15 +64,15 @@ public class Movement {
         return heading;
     }
 
-    PID xpid = new PID(0.1, 0, 0.05, 1);
-    PID ypid = new PID(0.1, 0, 0.05, 1);
-    PID rpid = new PID(0.1, 0, 0.05, 1);
+    PID xpid = new PID(0.01, 0, 0.5, 1);
+    PID ypid = new PID(0.01, 0, 0.5, 1);
+    PID rpid = new PID(0.01, 0, 0.5, 1);
     public Pose2D moveTo(Pose2D desiredPos) {
         Pose2D currentPos = pinpoint.getPosition();
         double xerror = currentPos.getX(DistanceUnit.CM) - desiredPos.getX(DistanceUnit.CM);
         double yerror = currentPos.getY(DistanceUnit.CM) - desiredPos.getY(DistanceUnit.CM);
         double rerror = currentPos.getHeading(AngleUnit.DEGREES) - desiredPos.getHeading(AngleUnit.DEGREES) ;
-        double moveX = xpid.update(xerror);
+        double moveX = -xpid.update(xerror);
         double moveY = ypid.update(yerror);
         double moveR = rpid.update(rerror);
         double heading = pinpoint.getHeading(AngleUnit.RADIANS);
