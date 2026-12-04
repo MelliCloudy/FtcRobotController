@@ -79,7 +79,7 @@ public class Teleop extends LinearOpMode {
         Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
 
         Intake intake = new Intake(IntakeMotor, axonServo, input);
-        Shooter shooter = new Shooter(ShooterMotor, input);
+        Shooter shooter = new Shooter(ShooterMotor, input, telemetry);
 
         waitForStart();
 

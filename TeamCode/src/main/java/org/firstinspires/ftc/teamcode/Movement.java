@@ -1,10 +1,13 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import android.sax.StartElementListener;
+
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -21,6 +24,7 @@ public class Movement {
     GoBildaPinpointDriver pinpoint;
     DcMotor LeftFront, LeftBack, RightFront, RightBack;
     Input input;
+    Telemetry telemetry;
 
     public Movement(DcMotor LF, DcMotor LB, DcMotor RF, DcMotor RB, Input input, GoBildaPinpointDriver pinpoint) {
         LeftFront = LF;
@@ -29,6 +33,15 @@ public class Movement {
         RightBack = RB;
         this.input = input;
         this.pinpoint = pinpoint;
+    }
+    public Movement(DcMotor LF, DcMotor LB, DcMotor RF, DcMotor RB, Input input, GoBildaPinpointDriver pinpoint, Telemetry telemetry) {
+        LeftFront = LF;
+        LeftBack = LB;
+        RightFront = RF;
+        RightBack = RB;
+        this.input = input;
+        this.pinpoint = pinpoint;
+        this.telemetry = telemetry;
     }
     private void move(double x, double y, double rot) {
         double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rot), 1);
@@ -57,10 +70,16 @@ public class Movement {
             basedir = heading;
         }
         heading -= basedir;
-        double rotatedx = x*Math.cos(2*Math.PI-heading) - y*Math.sin(2*Math.PI-heading);
-        double rotatedy = x*Math.sin(2*Math.PI-heading) + y*Math.cos(2*Math.PI-heading);
-        //if (input.faceforward()) rot += ForwardRot(new Vector2(rotatedy, -rotatedx));
-        move(rotatedx, rotatedy, rot);
+        if (input.toggleFieldCentric()) {
+            double rotatedx = x * Math.cos(2 * Math.PI - heading) - y * Math.sin(2 * Math.PI - heading);
+            double rotatedy = x * Math.sin(2 * Math.PI - heading) + y * Math.cos(2 * Math.PI - heading);
+            move(rotatedx, rotatedy, rot);
+            if (telemetry != null) telemetry.addData("Centric: ", "field");
+        }
+        else {
+            move(x, y, rot);
+            if (telemetry != null) telemetry.addData("Centric: ", "robot");
+        }
         return heading;
     }
 
