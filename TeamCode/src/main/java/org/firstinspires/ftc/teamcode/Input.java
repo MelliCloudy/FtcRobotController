@@ -32,7 +32,7 @@ public class Input {
         return -gamepad2.right_stick_y;
     }
 
-    public double faceforward() {
-        return -gamepad1.right_stick_y;
+    public boolean faceforward() {
+        return gamepad1.x;
     }
 }

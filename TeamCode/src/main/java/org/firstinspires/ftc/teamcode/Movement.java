@@ -47,7 +47,6 @@ public class Movement {
         x = input.moveX();
         y = input.moveY();
         rot = input.rotation();
-        rot += ForwardRot(input.faceforward(), new Vector2(x, y));
         if (input.slow()) {
             x *= slowMult;
             y *= slowMult;
@@ -60,6 +59,7 @@ public class Movement {
         heading -= basedir;
         double rotatedx = x*Math.cos(2*Math.PI-heading) - y*Math.sin(2*Math.PI-heading);
         double rotatedy = x*Math.sin(2*Math.PI-heading) + y*Math.cos(2*Math.PI-heading);
+        //if (input.faceforward()) rot += ForwardRot(new Vector2(rotatedy, -rotatedx));
         move(rotatedx, rotatedy, rot);
         return heading;
     }
@@ -71,7 +71,8 @@ public class Movement {
         Pose2D currentPos = pinpoint.getPosition();
         double xerror = currentPos.getX(DistanceUnit.CM) - desiredPos.getX(DistanceUnit.CM);
         double yerror = currentPos.getY(DistanceUnit.CM) - desiredPos.getY(DistanceUnit.CM);
-        double rerror = currentPos.getHeading(AngleUnit.DEGREES) - desiredPos.getHeading(AngleUnit.DEGREES) ;
+        double diff = (currentPos.getHeading(AngleUnit.DEGREES) - desiredPos.getHeading(AngleUnit.DEGREES) + 180.0) % 360.0 - 180.0;
+        double rerror =  diff < -180.0 ? diff + 360.0 : diff;
         double moveX = -xpid.update(xerror);
         double moveY = ypid.update(yerror);
         double moveR = rpid.update(rerror);
@@ -81,8 +82,9 @@ public class Movement {
         move(rotatedx, rotatedy, moveR);
         return new Pose2D(DistanceUnit.CM, moveX, moveY, AngleUnit.DEGREES, moveR);
     }
-    public double ForwardRot(double strength, Vector2 movement) {
-        double error = movement.angle()*180/Math.PI - pinpoint.getHeading(AngleUnit.DEGREES);
-        return rpid.update(error) * strength;
+    public double ForwardRot(Vector2 movement) {
+        double diff = (pinpoint.getHeading(AngleUnit.DEGREES) - movement.angle()*180/Math.PI + 180.0) % 360.0 - 180.0;
+        double error =  diff < -180.0 ? diff + 360.0 : diff;
+        return rpid.update(error);
     }
 }

@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Blinker;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -61,8 +62,7 @@ public class Teleop extends LinearOpMode {
         IntakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        DcMotor ShooterMotor = hardwareMap.get(DcMotor.class, "Shooter");
-        ShooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        DcMotorEx ShooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
         ShooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");

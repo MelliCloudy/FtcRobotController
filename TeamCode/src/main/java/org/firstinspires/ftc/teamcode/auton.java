@@ -10,6 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 @Autonomous(name = "auton", group = "auton")
 public class auton extends LinearOpMode {
@@ -48,9 +49,8 @@ public class auton extends LinearOpMode {
         IntakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        DcMotor ShooterMotor = hardwareMap.get(DcMotor.class, "Shooter");
-        ShooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        ShooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        DcMotorEx ShooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
+        ShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
