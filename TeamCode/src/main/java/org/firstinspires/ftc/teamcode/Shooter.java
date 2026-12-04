@@ -19,5 +19,3 @@ public class Shooter {
         shooterMotor.setPower(input.shooterPower() * shooterPower);
     }
 }
-
-// a
