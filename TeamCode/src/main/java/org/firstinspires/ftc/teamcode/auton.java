@@ -15,292 +15,142 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 
-
-
 @Autonomous(name = "auton", group = "auton")
 public class auton extends LinearOpMode {
-    final int FLFrontDir = -1;
-    final int FRFrontDir = 1;
-    final int BLFrontDir = 1;
-    final int BRFrontDir = 1;
-    final double sprintMoveMult = 1.2;
-    final double sprintTurnMult = 1.2;
-    final double brakeMoveMult = 0.7;
-    final double brakeTurnMult = 0.7;
-    double flywheelPower = 1;
-
-    DcMotor LeftFront, LeftBack, RightFront, RightBack;
-
-    private void move(double x, double y, double rot) {
-        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rot), 1);
-        double frontLeftPower = (y + x + rot) / denominator;
-        double backLeftPower = (y - x + rot) / denominator;
-
-        double frontRightPower = (y - x - rot) / denominator;
-
-        double backRightPower = (y + x - rot) / denominator;
-
-
-
-        LeftFront.setPower(FLFrontDir * frontLeftPower);
-
-        LeftBack.setPower(BLFrontDir * backLeftPower);
-
-        RightFront.setPower(FRFrontDir * frontRightPower);
-
-        RightBack.setPower(BRFrontDir * backRightPower);
-
-    }
-
-
 
     public void runOpMode() throws InterruptedException {
-
         GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-
         Limelight3A limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
+        DcMotor leftFront = hardwareMap.get(DcMotor.class, "leftFront");
+        leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftFront.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        DcMotor rightFront = hardwareMap.get(DcMotor.class, "rightFront");
+        rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        LeftFront = hardwareMap.get(DcMotor.class, "leftFront");
+        DcMotor leftBack = hardwareMap.get(DcMotor.class, "leftBack");
+        leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        LeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        DcMotor rightBack = hardwareMap.get(DcMotor.class, "rightBack");
+        rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        LeftFront.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        DcMotor intakeMotor = hardwareMap.get(DcMotor.class, "Intake");
+        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-
-
-        RightFront = hardwareMap.get(DcMotor.class, "rightFront");
-
-        RightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        RightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-
-
-        LeftBack = hardwareMap.get(DcMotor.class, "leftBack");
-
-        LeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        LeftBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-
-
-        RightBack = hardwareMap.get(DcMotor.class, "rightBack");
-
-        RightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        RightBack.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-
-
-        DcMotor IntakeMotor = hardwareMap.get(DcMotor.class, "Intake");
-
-        IntakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
-
-
-        DcMotorEx ShooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
-
-        ShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        ShooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(100, 0, 0, 12.0));
-
-
+        DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
+        shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(100, 0, 0, 12.0));
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
-
         Input input = new Input(gamepad1, gamepad2);
 
-
-
-        Shooter shooter = new Shooter(ShooterMotor, input, telemetry);
-
-
+        Movement movement = new Movement(leftFront, leftBack, rightFront, rightBack, input, pinpoint, telemetry);
 
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
-
         pinpoint.setOffsets(20, 0, DistanceUnit.CM);
 
-
-
         pinpoint.resetPosAndIMU();
-
         apriltag tagTracker = new apriltag(limelight, pinpoint);
-
         tagTracker.start();
 
         telemetry.addData("Status", "initialized");
-
         telemetry.update();
-
-
 
         waitForStart();
 
-
-
         boolean arrived = false;
-
-        ElapsedTime shootTimer = new ElapsedTime();
-
-        ElapsedTime autonTimer = new ElapsedTime();
-
-        PID distancePid = new PID(0.03, 0, 0.1, 0.5);
-
-
-
-        final double targetStopDistanceCm = 195.0;
-
-
-
         boolean parkingStarted = false;
 
-        double parkingStartX = 0.0;
+        ElapsedTime shootTimer = new ElapsedTime();
+        ElapsedTime autonTimer = new ElapsedTime();
 
-        double parkingStartY = 0.0;
+        double parkingTargetX = 0.0;
+        double parkingTargetY = 0.0;
 
-        final double maxParkingDistanceCm = 30.0;
+        final double targetStopDistanceCm = 195.0;
+        final double targetRightCm = 135.0;
+        final double targetBackCm = 240.0;
 
-
-
+        PID distancePid = new PID(0.03, 0, 0.1, 0.5);
         autonTimer.reset();
 
-
-
         while (opModeIsActive()) {
-
             pinpoint.update();
-
-            Pose2D pos = pinpoint.getPosition();
-
-
+            Pose2D currentPos = pinpoint.getPosition();
 
             if (autonTimer.seconds() > 15.0) {
-
-                ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
-
+                shooterMotor.setVelocity(0, AngleUnit.DEGREES);
                 axonServo.setPower(0.0);
-
-                IntakeMotor.setPower(0.0);
-
-
+                intakeMotor.setPower(0.0);
 
                 if (!parkingStarted) {
-
                     parkingStarted = true;
-
-                    parkingStartX = pos.getX(DistanceUnit.CM);
-
-                    parkingStartY = pos.getY(DistanceUnit.CM);
-
+                    parkingTargetX = currentPos.getX(DistanceUnit.CM) + targetRightCm;
+                    parkingTargetY = currentPos.getY(DistanceUnit.CM);
                 }
 
+                double xTraveled = Math.abs(currentPos.getX(DistanceUnit.CM) - (parkingTargetX - targetRightCm));
 
-                double dx = pos.getX(DistanceUnit.CM) - parkingStartX;
-
-                double dy = pos.getY(DistanceUnit.CM) - parkingStartY;
-
-                double distanceTraveledCm = Math.hypot(dx, dy);
-
-
-
-                if (distanceTraveledCm < maxParkingDistanceCm) {
-
-                    move(0.0, -0.3, 0.0);
-
-                    telemetry.addData("Status", "moving");
-
-                    telemetry.addData("Parked Dist (cm)", distanceTraveledCm);
-
-                } else {
-
-                    move(0.0, 0.0, 0.0);
-
-                    telemetry.addData("Status", "stopped & keeping position");
-
+                if (xTraveled < targetRightCm) {
+                    movement.moveTo(parkingTargetX, parkingTargetY, 0.0);
+                    telemetry.addData("Parking", "moving right (135cm)");
+                    telemetry.addData("X Traveled (cm)", xTraveled);
                 }
+                else {
+                    double finalTargetY = parkingTargetY - targetBackCm;
 
+                    if (Math.abs(currentPos.getY(DistanceUnit.CM) - finalTargetY) > 5.0) {
+                        movement.moveTo(parkingTargetX, finalTargetY, 0.0);
+                        telemetry.addData("Parking", "moving back (240cm)");
+                        telemetry.addData("Y Traveled (cm)", Math.abs(currentPos.getY(DistanceUnit.CM) - parkingTargetY));
+                    } else {
+                        movement.moveTo(parkingTargetX, finalTargetY, 0.0);
+                        telemetry.addData("Parking", "fully done/parked");
+                    }
+                }
             }
-
             else if (arrived) {
-
-                move(0.0, 0.0, 0.0);
-
-                ShooterMotor.setVelocity(150, AngleUnit.DEGREES);
-
-
+                movement.moveTo(currentPos.getX(DistanceUnit.CM), currentPos.getY(DistanceUnit.CM), 0.0);
+                shooterMotor.setVelocity(250, AngleUnit.DEGREES);
 
                 if (shootTimer.seconds() > 5.0) {
-
                     axonServo.setPower(1.0);
-
-                    IntakeMotor.setPower(-1.0);
-
-                    telemetry.addData("Status", "arrived - shooting & intake");
-
+                    intakeMotor.setPower(-1.0);
+                    telemetry.addData("Status", "shooting & intake happening");
                 } else {
-
-                    telemetry.addData("Status", "arrived - spinning shooter (5s)");
-
+                    telemetry.addData("Status", "spinning shooter warmup (5s)");
                 }
-
             }
-
             else {
-
                 LLResult result = limelight.getLatestResult();
-
                 if (result != null && result.isValid() && !result.getFiducialResults().isEmpty()) {
-
                     FiducialResult fiducial = result.getFiducialResults().get(0);
-
                     double distanceErrorCm = Math.abs(fiducial.getRobotPoseTargetSpace().getPosition().z) * 100.0;
 
-
-
                     if (distanceErrorCm <= targetStopDistanceCm) {
-
                         arrived = true;
-
                         shootTimer.reset();
-
                     } else {
-
                         double drivePower = distancePid.update(distanceErrorCm - targetStopDistanceCm);
-
-                        move(0.0, -drivePower, 0.0);
-
-                        telemetry.addData("Status", "driving to target");
-
+                        movement.moveTo(currentPos.getX(DistanceUnit.CM), currentPos.getY(DistanceUnit.CM) - drivePower, 0.0);
+                        telemetry.addData("Status", "driving to AprilTag");
                     }
-
-                    telemetry.addData("tag ID", fiducial.getFiducialId());
-
-                    telemetry.addData("distance error(cm)", distanceErrorCm);
-
+                    telemetry.addData("Tag ID", fiducial.getFiducialId());
+                    telemetry.addData("Distance Error (cm)", distanceErrorCm);
                 } else {
-
-                    move(0.0, 0.0, 0.0);
-
-                    ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
-
+                    movement.moveTo(currentPos.getX(DistanceUnit.CM), currentPos.getY(DistanceUnit.CM), 0.0);
+                    shooterMotor.setVelocity(0, AngleUnit.DEGREES);
                     telemetry.addData("Status", "waiting / tag not in view");
-
                 }
-
             }
-
             telemetry.update();
-
         }
-
         tagTracker.stop();
-
     }
-
 }
