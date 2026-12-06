@@ -8,14 +8,11 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-// 1.24(+ ~0.16)m
 public class Shooter {
-    private final double shooterspeed = 175;
+    private final double shooterspeed = 133;
     DcMotorEx shooterMotor;
     Input input;
-
     Telemetry telemetry;
-
     CRServo servo;
 
     public Shooter(DcMotorEx shooterMotor, Input input, Telemetry telemetry) {
@@ -32,9 +29,17 @@ public class Shooter {
     }
 
     public void run() {
-        double targetAngularRate = input.shooterPower() * shooterspeed * (1 + input.increase_shoot() * 0.5);
+        double rawStick = input.shooterPower();
+
+        double targetAngularRate = 0.0;
+        if (Math.abs(rawStick) > 0.1) {
+            targetAngularRate = Math.signum(rawStick) * shooterspeed * (1 + input.increase_shoot() * 0.5);
+        }
+
         shooterMotor.setVelocity(targetAngularRate, AngleUnit.DEGREES);
+
         if (telemetry != null) {
+            telemetry.addData("Raw Stick Y", rawStick);
             telemetry.addData("target angularRate", targetAngularRate);
             telemetry.addData("deg/s", shooterMotor.getVelocity(AngleUnit.DEGREES));
         }
