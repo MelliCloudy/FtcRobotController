@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 // 1.24(+ ~0.16)m
 public class Shooter {
-    private final double shooterspeed= 155;
+    private final double shooterspeed= 140;
     DcMotorEx shooterMotor;
     Input input;
 
