@@ -35,6 +35,7 @@ public class Shooter {
         double targetAngularRate = input.shooterPower() * shooterspeed * (1 + input.increase_shoot() * 0.5);
         shooterMotor.setVelocity(input.shooterPower()*shooterspeed*(1 + input.increase_shoot()*0.5), AngleUnit.DEGREES);
         if (telemetry != null) {
+            telemetry.addData("target angularRate", targetAngularRate);
             telemetry.addData("deg/s", shooterMotor.getVelocity(AngleUnit.DEGREES));
         }
     }
