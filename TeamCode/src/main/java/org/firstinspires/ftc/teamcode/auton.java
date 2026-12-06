@@ -115,7 +115,8 @@ public class auton extends LinearOpMode {
                         shootTimer.reset();
                     } else {
                         double drivePower = distancePid.update(distanceErrorCm - 30.0);
-                        move(0.0, drivePower, 0.0);
+                        move(drivePower, 0.0, 0.0);
+
                         telemetry.addData("Status", "driving to target");
                     }
                     telemetry.addData("tag ID", fiducial.getFiducialId());
