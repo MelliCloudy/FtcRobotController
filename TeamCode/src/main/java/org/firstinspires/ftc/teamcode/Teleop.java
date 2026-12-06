@@ -27,16 +27,6 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 // temp stuff so i can push Iakfjleridjfopvervji;wekf
 
 public class Teleop extends LinearOpMode {
-    final int FLFrontDir = -1;
-    final int FRFrontDir = 1;
-    final int BLFrontDir = 1;
-    final int BRFrontDir = 1;
-    final double sprintMoveMult = 1.2;
-    final double sprintTurnMult = 1.2;
-    final double brakeMoveMult = 0.7;
-    final double brakeTurnMult = 0.7;
-
-    double flywheelPower = 1;
 
     public void runOpMode() throws InterruptedException {
 
