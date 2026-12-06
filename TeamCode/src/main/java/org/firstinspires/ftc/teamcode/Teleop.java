@@ -63,7 +63,7 @@ public class Teleop extends LinearOpMode {
         IntakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         DcMotorEx ShooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
-        ShooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        ShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
@@ -76,7 +76,7 @@ public class Teleop extends LinearOpMode {
 
         pinpoint.resetPosAndIMU();
 
-        Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
+        Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint, telemetry);
 
         Intake intake = new Intake(IntakeMotor, axonServo, input);
         Shooter shooter = new Shooter(ShooterMotor, input, telemetry);

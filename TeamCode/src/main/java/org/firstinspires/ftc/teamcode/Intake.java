@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 public class Intake {
-    private final double intakePower = -0.8;
+    private final double intakePower = -0.7;
     DcMotor intakeMotor;
     Input input;
 

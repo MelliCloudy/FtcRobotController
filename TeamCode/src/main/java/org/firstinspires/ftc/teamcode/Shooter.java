@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 // 1.24(+ ~0.16)m
 public class Shooter {
-    private final double shooterRPM = 3600;
+    private final double shooterspeed= 155;
     DcMotorEx shooterMotor;
     Input input;
 
@@ -23,7 +23,7 @@ public class Shooter {
         this.shooterMotor = shooterMotor;
         this.input = input;
         this.telemetry = telemetry;
-        shooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(1, 0, 0, 0));
+        shooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(100, 0, 0, 0));
     }
 
     public Shooter(DcMotorEx shooterMotor, Input input) {
@@ -32,9 +32,9 @@ public class Shooter {
     }
     public void run() {
         //shooterMotor.setPower(input.shooterPower() * shooterPower);
-        shooterMotor.setVelocity(input.shooterPower() * shooterRPM * 60, AngleUnit.DEGREES);
+        shooterMotor.setVelocity(input.shooterPower()*shooterspeed*(1 + input.increase_shoot()*0.5), AngleUnit.DEGREES);
         if (telemetry != null) {
-            telemetry.addData("rpm", shooterMotor.getVelocity(AngleUnit.DEGREES));
+            telemetry.addData("deg/s", shooterMotor.getVelocity(AngleUnit.DEGREES));
         }
     }
 }

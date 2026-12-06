@@ -40,5 +40,7 @@ public class Input {
     public double shooterPower() {
         return -gamepad2.left_stick_y;
     }
-
+    public double increase_shoot() {
+        return gamepad2.left_trigger;
+    }
 }
