@@ -92,11 +92,14 @@ public class auton extends LinearOpMode {
         ElapsedTime shootTimer = new ElapsedTime();
         PID distancePid = new PID(0.03, 0, 0.1, 0.5);
 
+        final double targetStopDistanceCm = 35.0;
+
         while (opModeIsActive()) {
             pinpoint.update();
+
             if (arrived) {
                 move(0.0, 0.0, 0.0);
-                ShooterMotor.setVelocity(155, AngleUnit.DEGREES);
+                ShooterMotor.setVelocity(140, AngleUnit.DEGREES);
 
                 if (shootTimer.seconds() > 0.75) {
                     axonServo.setPower(1.0);
@@ -109,11 +112,11 @@ public class auton extends LinearOpMode {
                     FiducialResult fiducial = result.getFiducialResults().get(0);
                     double distanceErrorCm = Math.abs(fiducial.getRobotPoseTargetSpace().getPosition().z) * 100.0;
 
-                    if (distanceErrorCm <= 30.0) {
+                    if (distanceErrorCm <= targetStopDistanceCm) {
                         arrived = true;
                         shootTimer.reset();
                     } else {
-                        double drivePower = distancePid.update(distanceErrorCm - 30.0);
+                        double drivePower = distancePid.update(distanceErrorCm - targetStopDistanceCm);
                         move(0.0, -drivePower, 0.0);
                         telemetry.addData("Status", "driving to target");
                     }
