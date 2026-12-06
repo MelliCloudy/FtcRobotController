@@ -21,7 +21,6 @@ public class auton extends LinearOpMode {
     final double sprintTurnMult = 1.2;
     final double brakeMoveMult = 0.7;
     final double brakeTurnMult = 0.7;
-
     double flywheelPower = 1;
 
     public void runOpMode() throws InterruptedException {
