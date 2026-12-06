@@ -96,6 +96,7 @@ public class auton extends LinearOpMode {
         final double targetStopDistanceCm = 195.0;
 
         boolean parkingStarted = false;
+        double parkingStartX = 0.0;
         double parkingStartY = 0.0;
         final double maxParkingDistanceCm = 30.0;
 
@@ -112,22 +113,26 @@ public class auton extends LinearOpMode {
 
                 if (!parkingStarted) {
                     parkingStarted = true;
+                    parkingStartX = pos.getX(DistanceUnit.CM);
                     parkingStartY = pos.getY(DistanceUnit.CM);
                 }
 
-                double distanceTraveledCm = Math.abs(pos.getY(DistanceUnit.CM) - parkingStartY);
+                double dx = pos.getX(DistanceUnit.CM) - parkingStartX;
+                double dy = pos.getY(DistanceUnit.CM) - parkingStartY;
+                double distanceTraveledCm = Math.hypot(dx, dy);
 
                 if (distanceTraveledCm < maxParkingDistanceCm) {
-                    move(0.0, 0.3, 0.0);
-                    telemetry.addData("Status", "parking (moving)");
+                    move(0.0, -0.3, 0.0);
+                    telemetry.addData("Status", "moving");
+                    telemetry.addData("Parked Dist (cm)", distanceTraveledCm);
                 } else {
                     move(0.0, 0.0, 0.0);
-                    telemetry.addData("Status", "parked and holding position");
+                    telemetry.addData("Status", "stopped & keeping position");
                 }
             }
             else if (arrived) {
                 move(0.0, 0.0, 0.0);
-                ShooterMotor.setVelocity(150, AngleUnit.DEGREES);
+                ShooterMotor.setVelocity(155, AngleUnit.DEGREES);
 
                 if (shootTimer.seconds() > 5.0) {
                     axonServo.setPower(1.0);
