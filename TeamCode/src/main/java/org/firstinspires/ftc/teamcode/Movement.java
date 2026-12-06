@@ -60,11 +60,9 @@ public class Movement {
         x = input.moveX();
         y = input.moveY();
         rot = input.rotation();
-        if (input.slow()) {
-            x *= slowMult;
-            y *= slowMult;
-            rot *= slowMult;
-        }
+        x *= (slowMult + (1-input.slow())*(1-slowMult));
+        y *= (slowMult + (1-input.slow())*(1-slowMult));
+        rot *= (slowMult + (1-input.slow())*(1-slowMult));
         double heading = pinpoint.getHeading(AngleUnit.RADIANS);
         if (input.reset()) {
             basedir = heading;
@@ -91,6 +89,21 @@ public class Movement {
         double xerror = currentPos.getX(DistanceUnit.CM) - desiredPos.getX(DistanceUnit.CM);
         double yerror = currentPos.getY(DistanceUnit.CM) - desiredPos.getY(DistanceUnit.CM);
         double diff = (currentPos.getHeading(AngleUnit.DEGREES) - desiredPos.getHeading(AngleUnit.DEGREES) + 180.0) % 360.0 - 180.0;
+        double rerror =  diff < -180.0 ? diff + 360.0 : diff;
+        double moveX = -xpid.update(xerror);
+        double moveY = ypid.update(yerror);
+        double moveR = rpid.update(rerror);
+        double heading = pinpoint.getHeading(AngleUnit.RADIANS);
+        double rotatedx = moveY*Math.cos(2*Math.PI-heading) - moveX*Math.sin(2*Math.PI-heading);
+        double rotatedy = moveY*Math.sin(2*Math.PI-heading) + moveX*Math.cos(2*Math.PI-heading);
+        move(rotatedx, rotatedy, moveR);
+        return new Pose2D(DistanceUnit.CM, moveX, moveY, AngleUnit.DEGREES, moveR);
+    }
+    public Pose2D moveTo(double desiredX_CM, double desiredY_CM, double desiredR_DEG) {
+        Pose2D currentPos = pinpoint.getPosition();
+        double xerror = currentPos.getX(DistanceUnit.CM) - desiredX_CM;
+        double yerror = currentPos.getY(DistanceUnit.CM) - desiredY_CM;
+        double diff = (currentPos.getHeading(AngleUnit.DEGREES) - desiredR_DEG + 180.0) % 360.0 - 180.0;
         double rerror =  diff < -180.0 ? diff + 360.0 : diff;
         double moveX = -xpid.update(xerror);
         double moveY = ypid.update(yerror);
