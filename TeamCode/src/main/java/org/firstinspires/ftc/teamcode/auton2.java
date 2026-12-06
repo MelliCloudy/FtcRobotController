@@ -79,13 +79,13 @@ public class auton2 extends LinearOpMode {
         boolean parkingStarted = false;
         double parkingStartX = 0.0;
         double parkingStartY = 0.0;
-        final double maxParkingDistanceCm = 30.0;
+        final double maxParkingDistanceCm = 30;
 
         autonTimer.reset();
 
         while (opModeIsActive()) {
             pinpoint.update();
-            movement.moveTo(new Pose2D(DistanceUnit.CM, 240, 135, AngleUnit.DEGREES, 0));
+            movement.moveTo(new Pose2D(DistanceUnit.CM, 0, 30, AngleUnit.DEGREES, 0));
 
         }
 
