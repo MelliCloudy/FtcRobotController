@@ -92,7 +92,7 @@ public class auton extends LinearOpMode {
         ElapsedTime shootTimer = new ElapsedTime();
         PID distancePid = new PID(0.03, 0, 0.1, 0.5);
 
-        final double targetStopDistanceCm = 163.0;
+        final double targetStopDistanceCm = 133.0;
 
         while (opModeIsActive()) {
             pinpoint.update();
