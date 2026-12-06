@@ -12,8 +12,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 
 @Autonomous(name = "auton", group = "auton")
 public class auton extends LinearOpMode {
@@ -21,12 +19,6 @@ public class auton extends LinearOpMode {
     final int FRFrontDir = 1;
     final int BLFrontDir = 1;
     final int BRFrontDir = 1;
-    final double sprintMoveMult = 1.2;
-    final double sprintTurnMult = 1.2;
-    final double brakeMoveMult = 0.7;
-    final double brakeTurnMult = 0.7;
-
-    double flywheelPower = 1;
 
     DcMotor LeftFront, LeftBack, RightFront, RightBack;
 
@@ -73,7 +65,6 @@ public class auton extends LinearOpMode {
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
-
         Shooter shooter = new Shooter(ShooterMotor, input, telemetry);
 
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
@@ -88,19 +79,17 @@ public class auton extends LinearOpMode {
 
         waitForStart();
 
-        boolean arrived = false;
         ElapsedTime shootTimer = new ElapsedTime();
         ElapsedTime autonTimer = new ElapsedTime();
-        PID distancePid = new PID(0.03, 0, 0.1, 0.5);
-
-        final double targetStopDistanceCm = 195.0;
 
         boolean parkingStarted = false;
         double parkingStartX = 0.0;
         double parkingStartY = 0.0;
-        final double maxParkingDistanceCm = 30.0;
+        final double targetRightCm = 135.0;
+        final double targetBackCm = 240.0;
 
         autonTimer.reset();
+        shootTimer.reset();
 
         while (opModeIsActive()) {
             pinpoint.update();
@@ -117,51 +106,34 @@ public class auton extends LinearOpMode {
                     parkingStartY = pos.getY(DistanceUnit.CM);
                 }
 
-                double dx = pos.getX(DistanceUnit.CM) - parkingStartX;
-                double dy = pos.getY(DistanceUnit.CM) - parkingStartY;
-                double distanceTraveledCm = Math.hypot(dx, dy);
+                double xTraveled = pos.getX(DistanceUnit.CM) - parkingStartX;
+                double yTraveled = pos.getY(DistanceUnit.CM) - parkingStartY;
 
-                if (distanceTraveledCm < maxParkingDistanceCm) {
-                    move(0.0, -0.3, 0.0);
-                    telemetry.addData("Status", "moving");
-                    telemetry.addData("Parked Dist (cm)", distanceTraveledCm);
-                } else {
+                if (Math.abs(xTraveled) < targetRightCm) {
+                    move(0.4, 0.0, 0.0);
+                    telemetry.addData("Parking", "Moving (135cm)");
+                    telemetry.addData("X Traveled (cm)", xTraveled);
+                }
+                else if (Math.abs(yTraveled) < targetBackCm) {
+                    move(0.0, -0.4, 0.0);
+                    telemetry.addData("Parking", "Moving (240cm)");
+                    telemetry.addData("Y Traveled (cm)", yTraveled);
+                }
+                else {
                     move(0.0, 0.0, 0.0);
-                    telemetry.addData("Status", "stopped & keeping position");
+                    telemetry.addData("Parking", "Fully parked & yay");
                 }
             }
-            else if (arrived) {
+            else {
                 move(0.0, 0.0, 0.0);
-                ShooterMotor.setVelocity(150, AngleUnit.DEGREES);
+                ShooterMotor.setVelocity(250, AngleUnit.DEGREES);
 
                 if (shootTimer.seconds() > 5.0) {
                     axonServo.setPower(1.0);
                     IntakeMotor.setPower(-1.0);
-                    telemetry.addData("Status", "arrived - shooting & intake");
+                    telemetry.addData("Status", "shooting & intake");
                 } else {
-                    telemetry.addData("Status", "arrived - spinning shooter (5s)");
-                }
-            }
-            else {
-                LLResult result = limelight.getLatestResult();
-                if (result != null && result.isValid() && !result.getFiducialResults().isEmpty()) {
-                    FiducialResult fiducial = result.getFiducialResults().get(0);
-                    double distanceErrorCm = Math.abs(fiducial.getRobotPoseTargetSpace().getPosition().z) * 100.0;
-
-                    if (distanceErrorCm <= targetStopDistanceCm) {
-                        arrived = true;
-                        shootTimer.reset();
-                    } else {
-                        double drivePower = distancePid.update(distanceErrorCm - targetStopDistanceCm);
-                        move(0.0, -drivePower, 0.0);
-                        telemetry.addData("Status", "driving to target");
-                    }
-                    telemetry.addData("tag ID", fiducial.getFiducialId());
-                    telemetry.addData("distance error(cm)", distanceErrorCm);
-                } else {
-                    move(0.0, 0.0, 0.0);
-                    ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
-                    telemetry.addData("Status", "waiting / tag not in view");
+                    telemetry.addData("Status", "spinning shooter (5s)");
                 }
             }
             telemetry.update();
@@ -169,7 +141,3 @@ public class auton extends LinearOpMode {
         tagTracker.stop();
     }
 }
-
-
-
-
