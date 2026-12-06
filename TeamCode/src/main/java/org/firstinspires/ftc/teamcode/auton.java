@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -50,11 +52,12 @@ public class auton extends LinearOpMode {
 
         DcMotorEx ShooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
         ShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        ShooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(100, 0, 0, 0));
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
 
-        Shooter shooter = new Shooter(ShooterMotor, input);
+        Shooter shooter = new Shooter(ShooterMotor, input, telemetry);
 
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
@@ -69,34 +72,60 @@ public class auton extends LinearOpMode {
 
         waitForStart();
 
+        Pose2D lockedTargetPose = null;
+        boolean arrived = false;
+        ElapsedTime shootTimer = new ElapsedTime();
+
         while (opModeIsActive()) {
             pinpoint.update();
-            Pose2D rawTarget = tagTracker.getTargetPose(30);
             Pose2D pos = pinpoint.getPosition();
 
             telemetry.addData("x(cm)", pos.getX(DistanceUnit.CM));
             telemetry.addData("y(cm)", pos.getY(DistanceUnit.CM));
             telemetry.addData("r(deg)", pos.getHeading(AngleUnit.DEGREES));
 
-            if (rawTarget != null) {
-                Pose2D targetPose = new Pose2D(DistanceUnit.CM, -rawTarget.getX(DistanceUnit.CM), -rawTarget.getY(DistanceUnit.CM), AngleUnit.DEGREES, rawTarget.getHeading(AngleUnit.DEGREES));
+            if (!arrived) {
+                Pose2D rawTarget = tagTracker.getTargetPose(30);
+                if (rawTarget != null) {
+                    double dxRaw = rawTarget.getX(DistanceUnit.CM) - pos.getX(DistanceUnit.CM);
+                    double dyRaw = rawTarget.getY(DistanceUnit.CM) - pos.getY(DistanceUnit.CM);
+                    double correctedX = pos.getX(DistanceUnit.CM) - dxRaw;
+                    double correctedY = pos.getY(DistanceUnit.CM) - dyRaw;
 
-                movement.moveTo(targetPose);
+                    double lockedHeading = (lockedTargetPose == null) ? pos.getHeading(AngleUnit.DEGREES) : lockedTargetPose.getHeading(AngleUnit.DEGREES);
+                    lockedTargetPose = new Pose2D(DistanceUnit.CM, correctedX, correctedY, AngleUnit.DEGREES, lockedHeading);
+                }
+            }
 
-                double dx = pos.getX(DistanceUnit.CM) - targetPose.getX(DistanceUnit.CM);
-                double dy = pos.getY(DistanceUnit.CM) - targetPose.getY(DistanceUnit.CM);
+            if (lockedTargetPose != null) {
+                double dx = pos.getX(DistanceUnit.CM) - lockedTargetPose.getX(DistanceUnit.CM);
+                double dy = pos.getY(DistanceUnit.CM) - lockedTargetPose.getY(DistanceUnit.CM);
                 double distanceErrorCm = Math.hypot(dx, dy);
 
-                if (distanceErrorCm <= 5.0) {
-                    ShooterMotor.setPower(1.0);
-                    // IntakeMotor.setPower(-1.0);
-                    // axonServo.setPower(1.0);
-                    telemetry.addData("Status", "arrived - running shooter");
+                if (distanceErrorCm <= 6.0 && !arrived) {
+                    arrived = true;
+                    shootTimer.reset();
+                }
+
+                if (arrived) {
+                    LeftFront.setPower(0.0);
+                    LeftBack.setPower(0.0);
+                    RightFront.setPower(0.0);
+                    RightBack.setPower(0.0);
+
+                    ShooterMotor.setVelocity(155, AngleUnit.DEGREES);
+
+                    if (shootTimer.seconds() > 0.75) {
+                        axonServo.setPower(1.0);
+                        IntakeMotor.setPower(-1.0);
+                    }
+                    telemetry.addData("Status", "arrived - shooting");
                 } else {
+                    movement.moveTo(lockedTargetPose);
                     IntakeMotor.setPower(0.0);
                     axonServo.setPower(0.0);
-                    ShooterMotor.setPower(0.0);
-                    telemetry.addData("Status", "driving forward to target");
+                    ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
+                    telemetry.addData("Status", "driving to target");
                 }
 
                 telemetry.addData("tag ID", tagTracker.getDetectedTagId());
@@ -108,7 +137,7 @@ public class auton extends LinearOpMode {
                 RightBack.setPower(0.0);
                 IntakeMotor.setPower(0.0);
                 axonServo.setPower(0.0);
-                ShooterMotor.setPower(0.0);
+                ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
 
                 telemetry.addData("Status", "waiting / tag not in view");
             }
