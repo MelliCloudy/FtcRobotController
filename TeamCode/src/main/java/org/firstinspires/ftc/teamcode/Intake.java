@@ -25,7 +25,7 @@ public class Intake {
             servo.setPower(-1.0);
             intakeMotor.setPower(-intakePower);
         } else {
-            servo.setPower(0.0);
+            servo.setPower(-input.servo());
             intakeMotor.setPower(0);
         }
     }

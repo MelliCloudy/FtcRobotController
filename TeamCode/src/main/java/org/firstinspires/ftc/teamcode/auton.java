@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 import static com.sun.tools.javac.jvm.ByteCodes.error;
 
+import java.time.Instant;
+import java.util.*;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -8,9 +10,11 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name = "auton", group = "auton")
 public class auton extends LinearOpMode {
@@ -69,11 +73,9 @@ public class auton extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
+        ElapsedTime elapsedTime = new ElapsedTime();
 
         while (opModeIsActive()) {
-
-
-
             pinpoint.update();
             Pose2D targetPose = tagTracker.getTargetPose(30);
             movement.moveTo(new Pose2D(DistanceUnit.CM, 10, 10, AngleUnit.DEGREES, 90));
