@@ -25,8 +25,8 @@ public class Input {
         }
         return fieldToggle;
     }
-    public double slow() {
-        return gamepad1.left_trigger;
+    public boolean slow() {
+        return gamepad1.left_bumper;
     }
     public boolean reset() {
         return gamepad1.y;
@@ -36,9 +36,6 @@ public class Input {
     }
     public boolean outtake() {
         return gamepad2.b;
-    }
-    public double servo() {
-        return gamepad1.right_trigger;
     }
     public double shooterPower() {
         return -gamepad2.left_stick_y;
