@@ -95,28 +95,46 @@ public class auton extends LinearOpMode {
 
         final double targetStopDistanceCm = 195.0;
 
+        boolean parkingStarted = false;
+        double parkingStartY = 0.0;
+        final double maxParkingDistanceCm = 30.0;
+
         autonTimer.reset();
 
         while (opModeIsActive()) {
             pinpoint.update();
+            Pose2D pos = pinpoint.getPosition();
 
             if (autonTimer.seconds() > 15.0) {
                 ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
                 axonServo.setPower(0.0);
                 IntakeMotor.setPower(0.0);
-                move(0.0, 0.3, 0.0);
-                telemetry.addData("Status", "15s done - moving");
+
+                if (!parkingStarted) {
+                    parkingStarted = true;
+                    parkingStartY = pos.getY(DistanceUnit.CM);
+                }
+
+                double distanceTraveledCm = Math.abs(pos.getY(DistanceUnit.CM) - parkingStartY);
+
+                if (distanceTraveledCm < maxParkingDistanceCm) {
+                    move(0.0, 0.3, 0.0);
+                    telemetry.addData("Status", "parking (moving)");
+                } else {
+                    move(0.0, 0.0, 0.0);
+                    telemetry.addData("Status", "parked and holding position");
+                }
             }
             else if (arrived) {
                 move(0.0, 0.0, 0.0);
-                ShooterMotor.setVelocity(160, AngleUnit.DEGREES);
+                ShooterMotor.setVelocity(150, AngleUnit.DEGREES);
 
                 if (shootTimer.seconds() > 5.0) {
                     axonServo.setPower(1.0);
                     IntakeMotor.setPower(-1.0);
-                    telemetry.addData("Status", "arrived - shooting & feeding");
+                    telemetry.addData("Status", "arrived - shooting & intake");
                 } else {
-                    telemetry.addData("Status", "arrived - spinning up shooter (5s)");
+                    telemetry.addData("Status", "arrived - spinning shooter (5s)");
                 }
             }
             else {
