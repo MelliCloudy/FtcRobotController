@@ -77,9 +77,13 @@ public class auton extends LinearOpMode {
             telemetry.addData("x(cm)", pos.getX(DistanceUnit.CM));
             telemetry.addData("y(cm)", pos.getY(DistanceUnit.CM));
             telemetry.addData("r(deg)", pos.getHeading(AngleUnit.DEGREES));
+
             if (targetPose != null) {
-                Pose2D error = movement.moveTo(targetPose);
-                double distanceErrorCm = Math.hypot(error.getX(DistanceUnit.CM), error.getY(DistanceUnit.CM));
+                movement.moveTo(targetPose);
+                double dx = pos.getX(DistanceUnit.CM) - targetPose.getX(DistanceUnit.CM);
+                double dy = pos.getY(DistanceUnit.CM) - targetPose.getY(DistanceUnit.CM);
+                double distanceErrorCm = Math.hypot(dx, dy);
+
                 if (distanceErrorCm <= 5.0) {
                     ShooterMotor.setPower(1.0);
                     // IntakeMotor.setPower(-1.0);
@@ -89,22 +93,21 @@ public class auton extends LinearOpMode {
                     IntakeMotor.setPower(0.0);
                     axonServo.setPower(0.0);
                     ShooterMotor.setPower(0.0);
-                    telemetry.addData("Status", "driving to  target");
+                    telemetry.addData("Status", "driving to target");
                 }
 
                 telemetry.addData("tag ID", tagTracker.getDetectedTagId());
                 telemetry.addData("distance error(cm)", distanceErrorCm);
             } else {
-                LeftFront.setPower(0.3);
-                LeftBack.setPower(0.3);
-                RightFront.setPower(-0.3);
-                RightBack.setPower(-0.3);
-
+                LeftFront.setPower(0.0);
+                LeftBack.setPower(0.0);
+                RightFront.setPower(0.0);
+                RightBack.setPower(0.0);
                 IntakeMotor.setPower(0.0);
                 axonServo.setPower(0.0);
                 ShooterMotor.setPower(0.0);
 
-                telemetry.addData("Status", "searching for  apriltag (rot)");
+                telemetry.addData("Status", "waiting / tag not in view");
             }
             telemetry.update();
         }
