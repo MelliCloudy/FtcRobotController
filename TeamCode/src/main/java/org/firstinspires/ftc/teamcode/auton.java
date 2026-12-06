@@ -21,6 +21,7 @@ public class auton extends LinearOpMode {
     final double sprintTurnMult = 1.2;
     final double brakeMoveMult = 0.7;
     final double brakeTurnMult = 0.7;
+
     double flywheelPower = 1;
 
     public void runOpMode() throws InterruptedException {
@@ -70,15 +71,18 @@ public class auton extends LinearOpMode {
 
         while (opModeIsActive()) {
             pinpoint.update();
-            Pose2D targetPose = tagTracker.getTargetPose(30);
+            Pose2D rawTarget = tagTracker.getTargetPose(30);
             Pose2D pos = pinpoint.getPosition();
 
             telemetry.addData("x(cm)", pos.getX(DistanceUnit.CM));
             telemetry.addData("y(cm)", pos.getY(DistanceUnit.CM));
             telemetry.addData("r(deg)", pos.getHeading(AngleUnit.DEGREES));
 
-            if (targetPose != null) {
+            if (rawTarget != null) {
+                Pose2D targetPose = new Pose2D(DistanceUnit.CM, -rawTarget.getX(DistanceUnit.CM), -rawTarget.getY(DistanceUnit.CM), AngleUnit.DEGREES, rawTarget.getHeading(AngleUnit.DEGREES));
+
                 movement.moveTo(targetPose);
+
                 double dx = pos.getX(DistanceUnit.CM) - targetPose.getX(DistanceUnit.CM);
                 double dy = pos.getY(DistanceUnit.CM) - targetPose.getY(DistanceUnit.CM);
                 double distanceErrorCm = Math.hypot(dx, dy);
@@ -92,7 +96,7 @@ public class auton extends LinearOpMode {
                     IntakeMotor.setPower(0.0);
                     axonServo.setPower(0.0);
                     ShooterMotor.setPower(0.0);
-                    telemetry.addData("Status", "driving to target");
+                    telemetry.addData("Status", "driving forward to target");
                 }
 
                 telemetry.addData("tag ID", tagTracker.getDetectedTagId());
