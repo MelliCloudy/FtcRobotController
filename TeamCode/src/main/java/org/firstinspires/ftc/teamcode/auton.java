@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode;
-import static com.sun.tools.javac.jvm.ByteCodes.error;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -57,7 +56,7 @@ public class auton extends LinearOpMode {
 
         Shooter shooter = new Shooter(ShooterMotor, input);
 
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD); // fuck u this single line caused me so much pain
+        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
         pinpoint.setOffsets(20, 0, DistanceUnit.CM);
 
@@ -65,59 +64,49 @@ public class auton extends LinearOpMode {
         Movement movement = new Movement(LeftFront, LeftBack, RightFront, RightBack, input, pinpoint);
         apriltag tagTracker = new apriltag(limelight, pinpoint);
         tagTracker.start();
-        telemetry.addData("Status", "Initialized");
+        telemetry.addData("Status", "initialized");
         telemetry.update();
 
         waitForStart();
 
         while (opModeIsActive()) {
-
-
-
             pinpoint.update();
             Pose2D targetPose = tagTracker.getTargetPose(30);
-            movement.moveTo(new Pose2D(DistanceUnit.CM, 10, 10, AngleUnit.DEGREES, 90));
-            //if (targetPose != null) movement.moveTo(targetPose);
             Pose2D pos = pinpoint.getPosition();
-            telemetry.addData("x (cm)", pos.getX(DistanceUnit.CM));
-            telemetry.addData("y (cm)", pos.getY(DistanceUnit.CM));
-            telemetry.addData("r (deg)", pos.getHeading(AngleUnit.DEGREES));
-            telemetry.update();
-            /*
+
+            telemetry.addData("x(cm)", pos.getX(DistanceUnit.CM));
+            telemetry.addData("y(cm)", pos.getY(DistanceUnit.CM));
+            telemetry.addData("r(deg)", pos.getHeading(AngleUnit.DEGREES));
             if (targetPose != null) {
                 Pose2D error = movement.moveTo(targetPose);
                 double distanceErrorCm = Math.hypot(error.getX(DistanceUnit.CM), error.getY(DistanceUnit.CM));
-
                 if (distanceErrorCm <= 5.0) {
+                    ShooterMotor.setPower(1.0);
                     // IntakeMotor.setPower(-1.0);
                     // axonServo.setPower(1.0);
-                    ShooterMotor.setPower(1.0);
-
-                    telemetry.addData("Status", "arrived at tag - running shooter");
+                    telemetry.addData("Status", "arrived - running shooter");
                 } else {
                     IntakeMotor.setPower(0.0);
                     axonServo.setPower(0.0);
                     ShooterMotor.setPower(0.0);
-                    telemetry.addData("Status", "driving to tag");
+                    telemetry.addData("Status", "driving to  target");
                 }
+
                 telemetry.addData("tag ID", tagTracker.getDetectedTagId());
-                telemetry.addData("distance error (cm)", distanceErrorCm);
-                telemetry.addData("x error (cm)", error.getX(DistanceUnit.CM));
-                telemetry.addData("y error (cm)", error.getY(DistanceUnit.CM));
-                telemetry.addData("r error (deg)", error.getHeading(AngleUnit.DEGREES));
+                telemetry.addData("distance error(cm)", distanceErrorCm);
             } else {
-                LeftFront.setPower(0.0);
-                LeftBack.setPower(0.0);
-                RightFront.setPower(0.0);
-                RightBack.setPower(0.0);
+                LeftFront.setPower(0.3);
+                LeftBack.setPower(0.3);
+                RightFront.setPower(-0.3);
+                RightBack.setPower(-0.3);
+
                 IntakeMotor.setPower(0.0);
                 axonServo.setPower(0.0);
                 ShooterMotor.setPower(0.0);
-                telemetry.addData("Status", "searching for apriltag");
+
+                telemetry.addData("Status", "searching for  apriltag (rot)");
             }
             telemetry.update();
-
-             */
         }
         tagTracker.stop();
     }
