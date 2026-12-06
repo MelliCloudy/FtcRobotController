@@ -25,8 +25,8 @@ public class Input {
         }
         return fieldToggle;
     }
-    public boolean slow() {
-        return gamepad1.left_bumper;
+    public double slow() {
+        return gamepad1.left_trigger;
     }
     public boolean reset() {
         return gamepad1.y;
