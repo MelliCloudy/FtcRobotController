@@ -99,7 +99,7 @@ public class auton extends LinearOpMode {
 
             if (arrived) {
                 move(0.0, 0.0, 0.0);
-                ShooterMotor.setVelocity(140, AngleUnit.DEGREES);
+                ShooterMotor.setVelocity(135, AngleUnit.DEGREES);
 
                 if (shootTimer.seconds() > 0.75) {
                     axonServo.setPower(1.0);
