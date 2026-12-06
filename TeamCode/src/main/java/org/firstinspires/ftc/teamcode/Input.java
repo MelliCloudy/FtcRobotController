@@ -43,4 +43,7 @@ public class Input {
     public double increase_shoot() {
         return gamepad2.left_trigger;
     }
+    public double servo() {
+        return gamepad2.right_trigger;
+    }
 }
