@@ -69,7 +69,7 @@ public class auton extends LinearOpMode {
 
         DcMotorEx ShooterMotor = hardwareMap.get(DcMotorEx.class, "Shooter");
         ShooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        ShooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(100, 0, 0, 0));
+        ShooterMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(100, 0, 0, 12.0));
 
         CRServo axonServo = hardwareMap.get(CRServo.class, "axonServo");
         Input input = new Input(gamepad1, gamepad2);
@@ -90,23 +90,36 @@ public class auton extends LinearOpMode {
 
         boolean arrived = false;
         ElapsedTime shootTimer = new ElapsedTime();
+        ElapsedTime autonTimer = new ElapsedTime();
         PID distancePid = new PID(0.03, 0, 0.1, 0.5);
 
         final double targetStopDistanceCm = 195.0;
 
+        autonTimer.reset();
+
         while (opModeIsActive()) {
             pinpoint.update();
 
-            if (arrived) {
+            if (autonTimer.seconds() > 15.0) {
+                ShooterMotor.setVelocity(0, AngleUnit.DEGREES);
+                axonServo.setPower(0.0);
+                IntakeMotor.setPower(0.0);
+                move(0.0, 0.3, 0.0);
+                telemetry.addData("Status", "15s done - moving");
+            }
+            else if (arrived) {
                 move(0.0, 0.0, 0.0);
                 ShooterMotor.setVelocity(160, AngleUnit.DEGREES);
 
-                if (shootTimer.seconds() > 0.75) {
+                if (shootTimer.seconds() > 5.0) {
                     axonServo.setPower(1.0);
                     IntakeMotor.setPower(-1.0);
+                    telemetry.addData("Status", "arrived - shooting & feeding");
+                } else {
+                    telemetry.addData("Status", "arrived - spinning up shooter (5s)");
                 }
-                telemetry.addData("Status", "arrived - shooting");
-            } else {
+            }
+            else {
                 LLResult result = limelight.getLatestResult();
                 if (result != null && result.isValid() && !result.getFiducialResults().isEmpty()) {
                     FiducialResult fiducial = result.getFiducialResults().get(0);
