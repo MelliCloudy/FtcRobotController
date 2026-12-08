@@ -17,7 +17,7 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 
 
 
-@Autonomous(name = "parking", group = "auton")
+@Autonomous(name = "parkingFar", group = "auton")
 public class auton2 extends LinearOpMode {
 
 
